@@ -6,7 +6,7 @@
 | Versão | Data | Autor | Notas da revisão |
 |---|---|---|---|
 | 1.0 | 15/09/2026 | Cauã Dacca, Italo Mota e Diego Mendonça | Versão inicial do documento acadêmico |
-| 1.1 | 08/12/2026 | Equipe do projeto (revisão proposta) | Adequação à implementação e complemento do componente de transferência |
+| 1.1 | 08/12/2026 | Equipe do projeto | Adequação à implementação, transferência e validação automatizada |
 
 ## 1. Entendimento dos Objetivos e Requisitos
 
@@ -100,7 +100,7 @@ O cronograma é o planejado no documento original, não um registro de datas de 
 | Venda repetida após reinício | Rejeição sem nova baixa |
 | Banco indisponível | Arquivo permanece na entrada para nova tentativa |
 
-As suítes existentes e os testes de transferência podem ser executados conforme o README principal. Os resultados devem ser registrados após execução; esta especificação não afirma aprovação de testes não executados.
+As suítes existentes e os testes de transferência podem ser executados conforme o README principal. Em 08/12/2026, a execução [GitHub Actions nº 1](https://github.com/Diegofreitas-mend/IntegracaoArquivos/actions/runs/48143675381) aprovou 99 testes sem falhas: 47 na suíte principal, 3 de transferência, 7 de vendas e 42 de estoque. O teste de integração entre processos confirmou a venda de dois mouses, a movimentação do JSON e a baixa de 50 para 48 unidades. A validação utilizou SQLite local; não constitui teste do Supabase real nem medição de desempenho. O Pull Request #15 foi incorporado à branch main após a aprovação dos testes.
 
 ## 7. Gestão de Riscos
 
@@ -129,4 +129,4 @@ Alternativamente, execute `python app.py --dados .demo` e abra http://127.0.0.1:
 
 ## 9. Monitoramento e Manutenção
 
-O arquivo `integracao/transferencia.log` registra data, arquivo e resultado da transferência; `sistema-estoque/logs/estoque.log` registra processamento, duplicidade e rejeição. O produtor mantém histórico de vendas no banco e apresenta os resultados da exportação no terminal. O monitor usa intervalos fixos de 2 e 3 segundos, respectivamente. A equipe pode registrar problemas em issues e revisar alterações por pull requests.
+O arquivo `integracao/transferencia.log` registra data, arquivo e resultado da transferência; `sistema-estoque/logs/estoque.log` registra processamento, duplicidade e rejeição. O produtor mantém histórico de vendas no banco e apresenta os resultados da exportação no terminal. O monitor usa intervalos fixos de 2 e 3 segundos, respectivamente. A equipe pode registrar problemas em issues e revisar alterações por pull requests. O GitHub Actions executa as suítes automaticamente a cada push e pull request.
