@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from banco import Banco
+from transferencia import transferir_pendentes
 
 from .config import Pastas
 from .log_config import configurar_logging
@@ -13,6 +14,7 @@ class ServicoEstoque:
     """Adapta as operações existentes para a interface, sem duplicar as regras."""
 
     def __init__(self, raiz: Path):
+        self.raiz = raiz
         integracao = raiz / "integracao"
         self.saida = integracao / "saida"
         self.saida.mkdir(parents=True, exist_ok=True)
@@ -47,15 +49,7 @@ class ServicoEstoque:
         return ids
 
     def sincronizar(self) -> list[dict]:
-        for arquivo in sorted(self.saida.glob("*.json")):
-            if not arquivo.is_file():
-                continue
-            destino = self.pastas.entrada / arquivo.name
-            if destino.exists():
-                raise ValueError(
-                    f"Já existe {arquivo.name} na entrada. Processe a entrada antes de sincronizar."
-                )
-            arquivo.rename(destino)
+        transferir_pendentes(self.raiz)
         return self.processar()
 
     def processar(self) -> list[dict]:

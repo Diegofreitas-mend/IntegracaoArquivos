@@ -30,6 +30,8 @@ pip install -r requirements.txt   # só o pytest
 pytest                            # testes automatizados
 ```
 
+Execute também `python transferencia.py` em outro terminal, na raiz, para mover automaticamente os arquivos da saída para a entrada (RF02). Use a mesma raiz de dados nos três componentes.
+
 Menu: ver estoque · processar arquivos da entrada · monitorar entrada (automático,
 a cada 3 s) · cadastrar produto · repor estoque.
 
