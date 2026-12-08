@@ -22,16 +22,15 @@ Para alterar a porta e usar dados separados:
 python app.py --porta 8001 --dados CAMINHO
 ```
 
-Os terminais independentes também aceitam `--dados CAMINHO`:
+Os três componentes independentes também aceitam `--dados CAMINHO`. Abra três terminais na raiz:
 
 ```powershell
 python vendas.py
+python transferencia.py
 python estoque.py
 ```
 
-Use a mesma raiz de dados nos terminais e transfira os JSONs da saída para a
-entrada. O monitor do estoque processa somente os arquivos recebidos na entrada;
-a transferência entre as pastas é manual.
+Use a mesma raiz de dados nos três terminais. No estoque, selecione a opção 3 para monitorar a entrada automaticamente a cada 3 segundos. O componente de transferência monitora a saída a cada 2 segundos (RF02); use `python transferencia.py --uma-vez` para transferir e encerrar. Na web, o botão de sincronização continua disponível e usa a mesma rotina. Para evitar disputas entre executores, use apenas um modo de transferência por vez na mesma raiz.
 
 ## Banco de dados (Supabase)
 
@@ -95,11 +94,12 @@ integracao/
   entrada/                    # arquivos recebidos pelo estoque
   processados/                # arquivos aceitos
   erros/                      # arquivos rejeitados ou duplicados
+integracao/transferencia.log # resultados da transferência
 sistema-estoque/logs/         # motivos de rejeição e processamento
 ```
 
 **Sincronizar vendas** transfere os arquivos e processa a fila. **Processar entrada**
-consome somente o que já foi recebido. A venda é salva no banco antes da exportação;
+consome somente o que já foi recebido. Se houver dois arquivos com o mesmo nome, a transferência preserva o arquivo da entrada e mantém o outro na saída para a próxima tentativa; no modo manual, sincronize novamente após processar a entrada. A venda é salva no banco antes da exportação;
 se o envio falhar, o pedido é confirmado com um aviso e a sincronização reenvia
 a mesma venda. ID e hash persistidos impedem outra baixa em reenvios.
 
@@ -108,8 +108,11 @@ Todas as contas compartilham os dados do sistema. Senhas usam salt e PBKDF2-SHA2
 servidor. O cookie é HttpOnly/SameSite. Após cinco tentativas incorretas, o login
 bloqueia por um minuto. O servidor aceita somente acesso local.
 
+A [especificação técnica](docs/especificacao.md) detalha os requisitos, arquitetura, riscos, testes e guia de demonstração conforme o documento acadêmico.
+
 ## Organização
 
+- `transferencia.py`: componente independente que move os arquivos (RF02).
 - `banco/`: conexão com o Supabase (PostgreSQL) ou SQLite e transações.
 - `interface/`: servidor HTTP, autenticação, coordenação dos serviços e telas.
 - `sistema-vendas/src/`: entidades, preços, registro e exportação de vendas.
@@ -125,6 +128,7 @@ Clientes, pagamentos e emissão fiscal ficam fora do escopo atual.
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements-dev.txt
 .venv/Scripts/python -m unittest discover -s tests -v
+.venv/Scripts/python -m pytest -q tests/test_transferencia.py
 cd sistema-vendas;  ../.venv/Scripts/python -m pytest -q; cd ..
 cd sistema-estoque; ../.venv/Scripts/python -m pytest -q; cd ..
 ```

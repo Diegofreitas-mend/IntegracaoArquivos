@@ -101,9 +101,13 @@ class TerminalVendasTest(unittest.TestCase):
     def test_terminal_do_estoque_consume_json_em_outro_processo(self):
         self.executar("1\n1\n2\n\ns\n0\n")
         origem = self.arquivos()[0]
-        entrada = self.dados / "integracao" / "entrada"
-        entrada.mkdir(parents=True)
-        origem.rename(entrada / origem.name)
+        transferencia = subprocess.run(
+            [sys.executable, "transferencia.py", "--dados", str(self.dados), "--uma-vez"],
+            capture_output=True, text=True, cwd=RAIZ, timeout=15,
+        )
+        self.assertEqual(transferencia.returncode, 0, transferencia.stderr)
+        self.assertFalse(origem.exists())
+        self.assertTrue((self.dados / "integracao" / "entrada" / origem.name).exists())
         resultado = subprocess.run(
             [sys.executable, "estoque.py", "--dados", str(self.dados)],
             input="2\n1\n0\n",

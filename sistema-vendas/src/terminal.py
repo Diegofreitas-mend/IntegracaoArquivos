@@ -72,7 +72,7 @@ def registrar_venda(servico: ServicoVendas) -> None:
         f"JSON gerado: {servico.repositorio.pasta_saida / ('venda_' + str(venda['venda_id']) + '.json')}"
     )
     print(
-        "Arquivo aguardando transferência. Encaminhe o JSON à pasta de entrada do estoque."
+        "Arquivo aguardando transferência. Execute python transferencia.py na raiz do projeto."
     )
 
 
